@@ -1,0 +1,57 @@
+{
+  "crypto_symbols": [
+    "BTC/USDT",
+    "ETH/USDT",
+    "SOL/USDT",
+    "BNB/USDT",
+    "XRP/USDT",
+    "ADA/USDT",
+    "AVAX/USDT",
+    "DOGE/USDT",
+    "LINK/USDT",
+    "DOT/USDT"
+  ],
+  "forex_symbols": [
+    "EUR/USD",
+    "GBP/USD",
+    "USD/JPY",
+    "USD/CHF",
+    "AUD/USD",
+    "USD/CAD",
+    "NZD/USD"
+  ],
+  "timeframes": ["4h", "1d"],
+  "ema": {
+    "fast": 89,
+    "mid": 200,
+    "slow": 633,
+    "require_strict_stack": true
+  },
+  "stochastic": {
+    "k_period": 14,
+    "k_smooth": 3,
+    "d_smooth": 3,
+    "oversold_level": 20.0,
+    "overbought_level": 80.0
+  },
+  "data": {
+    "crypto_bars": 1200,
+    "forex_1d_range": "5y",
+    "forex_4h_source_range": "730d",
+    "request_timeout_sec": 20,
+    "rate_limit_delay_sec": 0.25
+  },
+  "bot": {
+    "use_closed_candles_only": true,
+    "poll_interval_sec": 900,
+    "state_file": "state.json",
+    "alert_on_ongoing_below_20": false,
+    "alert_on_ongoing_above_80": false
+  },
+  "notifications": {
+    "console": true,
+    "macos": false,
+    "telegram": true,
+    "discord": true
+  }
+}
