@@ -2,10 +2,18 @@ name: EMA Stoch 24/7 Alert Bot
 
 on:
   schedule:
-    # Runs 5 minutes after every 4H UTC candle close (also covers 1D close at 00:05 UTC)
-    # 00:05, 04:05, 08:05, 12:05, 16:05, 20:05 UTC
     - cron: "5 */4 * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run mode"
+        required: true
+        default: "scan"
+        type: choice
+        options:
+          - scan
+          - test-alert
+          - status
 
 permissions:
   contents: write
@@ -24,14 +32,15 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run EMA 89/200/633 + Stoch(14,3,3) scan
+      - name: Run alert bot
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-       run: python3 bot.py --test-alert
+        run: python3 bot.py --${{ github.event.inputs.mode || 'scan' }}
 
       - name: Persist alert deduplication state
+        if: (github.event.inputs.mode || 'scan') == 'scan'
         run: |
           if [ -n "$(git status --porcelain state.json)" ]; then
             git config user.name "alert-bot[bot]"
