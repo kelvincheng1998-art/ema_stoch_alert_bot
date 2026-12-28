@@ -47,13 +47,14 @@ def _forex_pair_to_yahoo(symbol: str) -> str:
     return f"{clean}=X"
 
 
-def fetch_binance_klines(
+def _fetch_binance_host(
+    host: str,
     symbol: str,
     timeframe: str,
     limit: int = 1200,
     timeout: int = 20,
 ) -> List[Candle]:
-    """Fetch paginated klines from Binance public API (no API key needed)."""
+    """Fetch paginated klines from a Binance public REST host (no API key needed)."""
     pair = _crypto_pair_to_exchange(symbol)
     tf_sec = TIMEFRAME_SECONDS[timeframe]
     now_ms = int(time.time() * 1000)
@@ -71,7 +72,7 @@ def fetch_binance_klines(
         }
         if end_time is not None:
             params["endTime"] = str(end_time)
-        url = f"https://api.binance.com/api/v3/klines?{urllib.parse.urlencode(params)}"
+        url = f"https://{host}/api/v3/klines?{urllib.parse.urlencode(params)}"
         data = _http_get_json(url, timeout=timeout)
         if not isinstance(data, list) or not data:
             break
@@ -106,6 +107,26 @@ def fetch_binance_klines(
         if (last.timestamp + tf_sec) > int(time.time()):
             last.is_closed = False
     return candles
+
+
+def fetch_binance_vision_klines(
+    symbol: str,
+    timeframe: str,
+    limit: int = 1200,
+    timeout: int = 20,
+) -> List[Candle]:
+    """Binance official public market-data mirror (works from US cloud runners)."""
+    return _fetch_binance_host("data-api.binance.vision", symbol, timeframe, limit=limit, timeout=timeout)
+
+
+def fetch_binance_klines(
+    symbol: str,
+    timeframe: str,
+    limit: int = 1200,
+    timeout: int = 20,
+) -> List[Candle]:
+    """Fetch paginated klines from Binance public API (no API key needed)."""
+    return _fetch_binance_host("api.binance.com", symbol, timeframe, limit=limit, timeout=timeout)
 
 
 def fetch_bybit_klines(
@@ -169,9 +190,13 @@ def fetch_crypto_candles(
     limit: int = 1200,
     timeout: int = 20,
 ) -> List[Candle]:
-    """Fetch crypto candles from Binance with Bybit fallback."""
+    """Fetch crypto candles from Binance Vision (US-safe), Binance, or Bybit."""
     errors = []
-    for name, fn in (("Binance", fetch_binance_klines), ("Bybit", fetch_bybit_klines)):
+    for name, fn in (
+        ("BinanceVision", fetch_binance_vision_klines),
+        ("Binance", fetch_binance_klines),
+        ("Bybit", fetch_bybit_klines),
+    ):
         try:
             candles = fn(symbol, timeframe, limit=limit, timeout=timeout)
             if candles:
